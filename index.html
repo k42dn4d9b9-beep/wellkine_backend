@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Wellkine Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,sans-serif;background:#07111f;color:#e2e8f0;min-height:100vh;}
+nav{background:#0b1929;border-bottom:1px solid rgba(30,232,212,.18);padding:.9rem 2rem;display:flex;align-items:center;justify-content:space-between;}
+.logo{font-size:1rem;font-weight:600;color:#fff;letter-spacing:.06em;}
+.logo span{color:#d4a843;font-size:.7rem;display:block;font-weight:300;letter-spacing:.22em;}
+.nav-r{font-size:11px;color:rgba(255,255,255,.3);}
+.wrap{max-width:1240px;margin:0 auto;padding:1.75rem 1.5rem;}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem;margin-bottom:2rem;}
+.stat{background:rgba(255,255,255,.05);border:1px solid rgba(30,232,212,.13);border-radius:8px;padding:1.2rem;}
+.stat-v{font-size:2rem;font-weight:700;color:#1ee8d4;line-height:1;}
+.stat-l{font-size:10px;color:rgba(255,255,255,.38);margin-top:4px;letter-spacing:.12em;text-transform:uppercase;}
+.tabs{display:flex;gap:4px;margin-bottom:1.5rem;border-bottom:1px solid rgba(255,255,255,.08);}
+.tab{font-size:12px;padding:9px 18px;background:transparent;border:none;border-bottom:2px solid transparent;color:rgba(255,255,255,.45);cursor:pointer;transition:.2s;margin-bottom:-1px;}
+.tab.active{color:#1ee8d4;border-bottom-color:#1ee8d4;}
+.panel{display:none;}.panel.active{display:block;}
+.bar{display:flex;gap:.7rem;margin-bottom:1.2rem;flex-wrap:wrap;align-items:center;}
+.fsel{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;padding:7px 11px;border-radius:6px;font-size:12px;cursor:pointer;}
+.fsel option{background:#0b1929;}
+.rbtn{font-size:11px;padding:7px 15px;background:rgba(30,232,212,.1);border:1px solid rgba(30,232,212,.28);color:#1ee8d4;border-radius:6px;cursor:pointer;transition:.2s;}
+.rbtn:hover{background:rgba(30,232,212,.2);}
+.cbtn{font-size:11px;padding:7px 15px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.28);color:#22c55e;border-radius:6px;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:5px;}
+.cbtn:hover{background:rgba(34,197,94,.2);}
+.ml{margin-left:auto;display:flex;gap:.6rem;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{text-align:left;padding:9px 11px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.3);border-bottom:1px solid rgba(255,255,255,.07);}
+td{padding:10px 11px;border-bottom:1px solid rgba(255,255,255,.04);color:rgba(255,255,255,.72);vertical-align:middle;}
+tr:hover td{background:rgba(255,255,255,.025);}
+.bx{display:inline-block;font-size:10px;padding:3px 9px;border-radius:20px;font-weight:500;}
+.bx-p{background:rgba(251,191,36,.1);color:#fbbf24;border:1px solid rgba(251,191,36,.28);}
+.bx-a,.bx-confirmed,.bx-delivered,.bx-paid{background:rgba(34,197,94,.1);color:#22c55e;border:1px solid rgba(34,197,94,.28);}
+.bx-r,.bx-cancelled{background:rgba(239,68,68,.1);color:#ef4444;border:1px solid rgba(239,68,68,.25);}
+.bx-dispatched,.bx-processing{background:rgba(30,232,212,.1);color:#1ee8d4;border:1px solid rgba(30,232,212,.28);}
+.acts{display:flex;gap:5px;flex-wrap:wrap;}
+.abtn{font-size:10px;padding:4px 11px;border-radius:4px;border:none;cursor:pointer;transition:.2s;font-family:inherit;}
+.abtn-ok{background:rgba(34,197,94,.13);color:#22c55e;border:1px solid rgba(34,197,94,.28);}
+.abtn-ok:hover{background:rgba(34,197,94,.28);}
+.abtn-x{background:rgba(239,68,68,.1);color:#ef4444;border:1px solid rgba(239,68,68,.22);}
+.abtn-x:hover{background:rgba(239,68,68,.22);}
+.abtn-b{background:rgba(30,232,212,.1);color:#1ee8d4;border:1px solid rgba(30,232,212,.28);}
+.abtn-b:hover{background:rgba(30,232,212,.22);}
+.abtn-v{background:rgba(139,92,246,.1);color:#a78bfa;border:1px solid rgba(139,92,246,.28);}
+.abtn-v:hover{background:rgba(139,92,246,.22);}
+.empty{text-align:center;padding:3rem;color:rgba(255,255,255,.22);font-size:12px;}
+.pag{display:flex;gap:.5rem;justify-content:flex-end;margin-top:.9rem;align-items:center;}
+.pbtn{padding:5px 11px;border-radius:4px;border:1px solid rgba(255,255,255,.1);background:transparent;color:rgba(255,255,255,.45);cursor:pointer;font-size:11px;transition:.2s;}
+.pbtn:hover,.pbtn.active{border-color:#1ee8d4;color:#1ee8d4;}
+.pi{font-size:11px;color:rgba(255,255,255,.28);}
+.toast{position:fixed;bottom:20px;right:20px;background:#0b1929;border:1px solid rgba(212,168,67,.35);color:#d4a843;font-size:12px;padding:11px 18px;border-radius:6px;display:none;z-index:99;}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">Wellkine Admin<span>Dealer Management Portal</span></div>
+  <div class="nav-r" id="clk"></div>
+</nav>
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><div class="stat-v" id="s-d">—</div><div class="stat-l">Total Dealers</div></div>
+    <div class="stat"><div class="stat-v" id="s-pd">—</div><div class="stat-l">Pending Applications</div></div>
+    <div class="stat"><div class="stat-v" id="s-o">—</div><div class="stat-l">Total Orders</div></div>
+    <div class="stat"><div class="stat-v" id="s-po">—</div><div class="stat-l">Paid Orders</div></div>
+    <div class="stat"><div class="stat-v" id="s-r">—</div><div class="stat-l">Revenue (₹)</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="sw('dealers')">Dealer Applications</button>
+    <button class="tab" onclick="sw('orders')">Bulk Orders</button>
+  </div>
+
+  <div class="panel active" id="panel-dealers">
+    <div class="bar">
+      <select class="fsel" id="df" onchange="loadD(1)">
+        <option value="">All Status</option>
+        <option value="pending">Pending</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+      </select>
+      <button class="rbtn" onclick="loadD(1)">↻ Refresh</button>
+      <div class="ml">
+        <button class="cbtn" onclick="exportCSV('dealers')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export CSV
+        </button>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Ref ID</th><th>Name / Business</th><th>Phone</th><th>Location</th><th>Volume</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="dtb"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
+    </table>
+    <div class="pag" id="dp"></div>
+  </div>
+
+  <div class="panel" id="panel-orders">
+    <div class="bar">
+      <select class="fsel" id="of" onchange="loadO(1)">
+        <option value="">All Status</option>
+        <option value="pending">Pending</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="processing">Processing</option>
+        <option value="dispatched">Dispatched</option>
+        <option value="delivered">Delivered</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+      <button class="rbtn" onclick="loadO(1)">↻ Refresh</button>
+      <div class="ml">
+        <button class="cbtn" onclick="exportCSV('orders')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export CSV
+        </button>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Order ID</th><th>Dealer</th><th>Phone</th><th>City</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+      <tbody id="otb"><tr><td colspan="10" class="empty">Loading…</td></tr></tbody>
+    </table>
+    <div class="pag" id="op"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+async function api(url,opts={}){
+  const stored=sessionStorage.getItem('wk');
+  const h={'Content-Type':'application/json',...(opts.headers||{})};
+  if(stored)h['Authorization']='Basic '+stored;
+  const r=await fetch(url,{...opts,headers:h});
+  if(r.status===401){
+    const u=prompt('Admin username:'),p=prompt('Admin password:');
+    if(!u||!p)return;
+    sessionStorage.setItem('wk',btoa(u+':'+p));
+    return api(url,opts);
+  }
+  return r;
+}
+
+async function loadStats(){
+  try{
+    const [dr,or]=await Promise.all([api('/api/dealers').then(r=>r.json()),api('/api/orders').then(r=>r.json())]);
+    document.getElementById('s-d').textContent=dr.total||0;
+    document.getElementById('s-pd').textContent=(dr.data||[]).filter(d=>d.status==='pending').length;
+    document.getElementById('s-o').textContent=or.total||0;
+    const paid=(or.data||[]).filter(o=>o.payment_status==='paid');
+    document.getElementById('s-po').textContent=paid.length;
+    document.getElementById('s-r').textContent=paid.reduce((s,o)=>s+o.total_amount,0).toLocaleString('en-IN');
+  }catch(e){}
+}
+
+let dp=1,op=1;
+async function loadD(pg=1){
+  dp=pg;
+  const st=document.getElementById('df').value;
+  const r=await api(`/api/dealers?page=${pg}&limit=15${st?'&status='+st:''}`);
+  const d=await r.json();
+  const tb=document.getElementById('dtb');
+  if(!d.data?.length){tb.innerHTML='<tr><td colspan="8" class="empty">No records found.</td></tr>';return;}
+  tb.innerHTML=d.data.map(x=>`
+    <tr>
+      <td><code style="font-size:10px;color:#1ee8d4">${x.ref_id}</code></td>
+      <td><div style="font-weight:500;color:#fff;font-size:12px">${x.full_name}</div><div style="font-size:10px;color:rgba(255,255,255,.38)">${x.business}</div></td>
+      <td>${x.phone}</td>
+      <td>${x.city}, ${x.state}<div style="font-size:10px;color:rgba(255,255,255,.38)">${x.pin}</div></td>
+      <td style="font-size:11px">${x.volume||'—'}</td>
+      <td style="font-size:10px">${new Date(x.created_at).toLocaleDateString('en-IN')}</td>
+      <td><span class="bx bx-${x.status}">${x.status}</span></td>
+      <td><div class="acts">
+        ${x.status!=='approved'?`<button class="abtn abtn-ok" onclick="updD(${x.id},'approved')">Approve</button>`:''}
+        ${x.status!=='rejected'?`<button class="abtn abtn-x" onclick="updD(${x.id},'rejected')">Reject</button>`:''}
+      </div></td>
+    </tr>`).join('');
+  paginate('dp',pg,d.pages,loadD);
+}
+
+async function updD(id,st){
+  await api(`/api/dealers/${id}/status`,{method:'PATCH',body:JSON.stringify({status:st})});
+  toast('Status updated to '+st);loadD(dp);loadStats();
+}
+
+async function loadO(pg=1){
+  op=pg;
+  const st=document.getElementById('of').value;
+  const r=await api(`/api/orders?page=${pg}&limit=15${st?'&status='+st:''}`);
+  const d=await r.json();
+  const tb=document.getElementById('otb');
+  if(!d.data?.length){tb.innerHTML='<tr><td colspan="10" class="empty">No orders found.</td></tr>';return;}
+  tb.innerHTML=d.data.map(o=>`
+    <tr>
+      <td><code style="font-size:10px;color:#d4a843">${o.order_id}</code></td>
+      <td style="font-weight:500;color:#fff;font-size:12px">${o.dealer_name}</td>
+      <td>${o.phone}</td>
+      <td style="font-size:11px">${o.city||'—'}</td>
+      <td>${(o.items||[]).map(i=>`<div style="font-size:10px;color:rgba(255,255,255,.55)">${i.cases}×${i.product}</div>`).join('')}</td>
+      <td style="color:#d4a843;font-weight:600">₹${o.total_amount.toLocaleString('en-IN')}</td>
+      <td><span class="bx bx-${o.payment_status||'pending'}">${o.payment_status||'pending'}</span></td>
+      <td><span class="bx bx-${o.order_status||'pending'}">${o.order_status||'pending'}</span></td>
+      <td style="font-size:10px">${new Date(o.created_at).toLocaleDateString('en-IN')}</td>
+      <td><div class="acts">
+        ${o.order_status==='pending'?`<button class="abtn abtn-ok" onclick="updO('${o.order_id}','confirmed')">Confirm</button>`:''}
+        ${o.order_status==='confirmed'?`<button class="abtn abtn-b" onclick="updO('${o.order_id}','processing')">Process</button>`:''}
+        ${o.order_status==='processing'?`<button class="abtn abtn-v" onclick="updO('${o.order_id}','dispatched')">Dispatch</button>`:''}
+        ${o.order_status==='dispatched'?`<button class="abtn abtn-ok" onclick="updO('${o.order_id}','delivered')">Delivered</button>`:''}
+      </div></td>
+    </tr>`).join('');
+  paginate('op',pg,d.pages,loadO);
+}
+
+async function updO(id,st){
+  await api(`/api/orders/${id}/status`,{method:'PATCH',body:JSON.stringify({status:st})});
+  toast('Order updated to '+st);loadO(op);loadStats();
+}
+
+async function exportCSV(type){
+  toast('Preparing export…');
+  const st=type==='dealers'?document.getElementById('df').value:document.getElementById('of').value;
+  const r=await api(`/api/${type}/export.csv${st?'?status='+st:''}`);
+  const blob=await r.blob();
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`wellkine-${type}-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  toast('✓ CSV downloaded!');
+}
+
+function sw(t){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+t).classList.add('active');
+  document.querySelectorAll('.tab')[t==='dealers'?0:1].classList.add('active');
+  t==='dealers'?loadD(1):loadO(1);
+}
+
+function paginate(id,cur,total,fn){
+  const el=document.getElementById(id);
+  if(total<=1){el.innerHTML='';return;}
+  let h=`<span class="pi">Page ${cur} of ${total}</span>`;
+  if(cur>1)h+=`<button class="pbtn" onclick="${fn.name}(${cur-1})">‹ Prev</button>`;
+  if(cur<total)h+=`<button class="pbtn" onclick="${fn.name}(${cur+1})">Next ›</button>`;
+  el.innerHTML=h;
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.display='block';
+  clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3000);
+}
+
+setInterval(()=>document.getElementById('clk').textContent=new Date().toLocaleString('en-IN'),1000);
+loadStats();loadD(1);
+</script>
+</body>
+</html>
